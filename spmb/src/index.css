@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tema hitam: #0A0A0A / #141414 / #262626, aksen putih */
+:root {
+  --background: 0 0% 4%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 8%;
+  --card-foreground: 0 0% 98%;
+  --primary: 0 0% 98%;
+  --primary-foreground: 0 0% 4%;
+  --secondary: 0 0% 15%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 0 0% 64%;
+  --border: 0 0% 15%;
+  --input: 0 0% 20%;
+  --ring: 0 0% 83%;
+  --radius: 0.75rem;
+}
+html { scroll-behavior: smooth; }
+body { @apply bg-background text-foreground font-sans antialiased; }
+::selection { background: hsl(0 0% 98%); color: hsl(0 0% 4%); }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: hsl(0 0% 4%); }
+::-webkit-scrollbar-thumb { background: hsl(0 0% 22%); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(0 0% 35%); }
+
+/* Latar hidup: grid halus + cahaya putih yang bergerak pelan */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background-image:
+    linear-gradient(hsl(0 0% 100% / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(0 0% 100% / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 25%, transparent 75%);
+}
+body::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none;
+  width: 900px; height: 900px; left: 50%; top: -420px; margin-left: -450px;
+  background: radial-gradient(circle, hsl(0 0% 100% / 0.12), transparent 65%);
+  animation: drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes drift { from { transform: translate(-140px, 0) scale(1); } to { transform: translate(140px, 60px) scale(1.15); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes reveal { from { opacity: 0; translate: 0 36px; scale: 0.97; } to { opacity: 1; translate: 0 0; scale: 1; } }
+
+@layer utilities {
+  .animate-fade-up { animation: fade-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .hero-title {
+    background: linear-gradient(110deg, #fafafa 35%, #737373 50%, #fafafa 65%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: fade-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s both, shimmer 7s linear 1s infinite;
+  }
+  /* Muncul halus saat di-scroll (CSS saja, browser Chromium seperti Opera) */
+  @supports (animation-timeline: view()) {
+    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  }
+  .lift { @apply transition-all duration-300 hover:-translate-y-1.5 hover:border-white/30 hover:shadow-[0_12px_48px_-16px_rgba(255,255,255,0.28)]; }
+  .link-u { position: relative; }
+  .link-u::after {
+    content: ""; position: absolute; left: 0; bottom: -6px; height: 1px; width: 100%;
+    background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.3s ease;
+  }
+  .link-u:hover::after { transform: scaleX(1); }
+}
+
+/* Jurusan: kolom bergerak lurus vertikal, kiri ke atas dan kanan ke bawah */
+.marquee-col {
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+.marquee-up { animation: marquee-up 30s linear infinite; will-change: transform; }
+.marquee-down { animation: marquee-down 30s linear infinite; will-change: transform; }
+.marquee-col:hover > div { animation-play-state: paused; }
+@keyframes marquee-up { to { transform: translateY(-50%); } }
+@keyframes marquee-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-col { overflow-y: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+h1, h2, h3 { @apply font-display tracking-tight; }
+
+@media print {
+  .reveal { animation: none !important; }
+  body::before, body::after { display: none; }
+  body * { visibility: hidden; }
+  #kartu, #kartu * { visibility: visible; }
+  #kartu { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important; border: 2px solid #000 !important; }
+  #kartu p, #kartu span { color: #000 !important; }
+}
