@@ -88,61 +88,6 @@ Pengunjung publik tidak membaca tabel secara langsung. Pendaftaran dan cek statu
     └── apps-script.gs            skrip pengirim email di Google Apps Script
 ```
 
-## Menjalankan secara lokal
-
-Butuh Node.js 20+ dan akun [Supabase](https://supabase.com) (gratis).
-
-**1. Pasang dan jalankan frontend**
-
-```bash
-git clone https://github.com/pingoofficiall-beep/spmb.git
-cd spmb/spmb
-npm install
-npm run dev
-```
-
-Buka alamat yang tampil di terminal (biasanya http://localhost:5173).
-
-**2. Siapkan Supabase milik Anda**
-
-1. Buat proyek baru di Supabase.
-2. Di **SQL Editor**, jalankan berkas di folder `spmb/supabase/` berurutan: `schema.sql`, `update_berkas.sql`, `update_foto_kartu.sql`, `update_batas_email.sql`, `update_email_status.sql`, lalu `seed_jurusan.sql`.
-3. Buat file `spmb/.env` berisi URL dan anon key dari **Project Settings → API**:
-
-   ```
-   VITE_SUPABASE_URL=https://<project>.supabase.co
-   VITE_SUPABASE_ANON_KEY=<anon key>
-   ```
-
-   Tanpa `.env`, aplikasi memakai proyek Supabase bawaan pembuatnya.
-4. Buat admin: **Authentication → Users → Add user**, lalu jalankan di SQL Editor (lihat komentar di akhir `schema.sql`):
-
-   ```sql
-   insert into profiles (id, nama, role) values ('<UUID-USER>', 'Nama Admin', 'admin');
-   ```
-5. Login di `/admin/login`.
-
-**3. Email hasil seleksi (opsional)**
-
-1. Pasang `spmb/apps-script.gs` sebagai **Web App** di Google Apps Script dan atur token rahasianya.
-2. Deploy `spmb/supabase/index.ts` sebagai Edge Function bernama `kirim-email`.
-3. Isi secret `APPS_SCRIPT_URL` dan `APPS_SCRIPT_TOKEN` di **Edge Functions → Secrets**.
-
-Tanpa langkah ini, pendaftaran dan dashboard tetap berjalan; hanya pengiriman email yang tidak aktif.
-
-## Deploy ke Netlify
-
-Hubungkan repositori ke Netlify. Pengaturan build sudah ada di `netlify.toml` (`cd spmb && npm ci && npm run build`, publish `spmb/dist`). Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` di **Site settings → Environment variables**.
-
-## Rute
-
-| Rute | Halaman |
-|---|---|
-| `/` | Landing page |
-| `/daftar` | Formulir pendaftaran |
-| `/status` | Cek status dan cetak kartu |
-| `/admin/login` | Login admin |
-| `/admin` | Dashboard admin (hanya role admin) |
 
 ## Rencana pengembangan
 
